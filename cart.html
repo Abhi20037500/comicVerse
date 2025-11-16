@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - ComicVerse Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="index.html" class="navbar-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        ComicVerse
+      </a>
+      <div class="navbar-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse Comics</a>
+        <a href="cart.html" class="active">Cart</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 2rem 1rem;">
+    <h1 style="font-size: clamp(2rem, 5vw, 3rem); font-weight: bold; margin-bottom: 2rem;">Shopping Cart</h1>
+    <div id="cart-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© 2024 ComicVerse Hub. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/comics.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    function renderCart() {
+      const cart = getCart();
+      const container = document.getElementById('cart-container');
+      
+      if (cart.length === 0) {
+        container.innerHTML = '<div class="cart-empty"><h2>Your Cart is Empty</h2><p>Start building your comic collection today!</p><a href="browse.html" class="btn btn-primary btn-lg">Browse Comics</a></div>';
+        return;
+      }
+
+      const total = getCartTotal();
+      const tax = total * 0.08;
+      
+      container.innerHTML = `
+        <div class="cart-layout">
+          <div class="cart-items">
+            ${cart.map(item => `
+              <div class="cart-item">
+                <div class="cart-item-content">
+                  <a href="comic-detail.html?id=${item.comic.id}" class="cart-item-image">
+                    <img src="${item.comic.coverImage}" alt="${item.comic.title}">
+                  </a>
+                  <div class="cart-item-details">
+                    <a href="comic-detail.html?id=${item.comic.id}"><h3 class="cart-item-title">${item.comic.title}</h3></a>
+                    <p class="cart-item-meta">${item.comic.publisher} • ${item.comic.genre}</p>
+                    <p class="cart-item-price">$${item.comic.price.toFixed(2)}</p>
+                    <div class="cart-item-controls">
+                      <div class="quantity-control">
+                        <button onclick="updateCartItemQuantity('${item.comic.id}', ${item.quantity - 1}); renderCart();">−</button>
+                        <input type="number" value="${item.quantity}" onchange="updateCartItemQuantity('${item.comic.id}', parseInt(this.value)); renderCart();">
+                        <button onclick="updateCartItemQuantity('${item.comic.id}', ${item.quantity + 1}); renderCart();">+</button>
+                      </div>
+                      <button class="remove-button" onclick="removeFromCart('${item.comic.id}'); renderCart(); showToast('${item.comic.title} removed');">Remove</button>
+                    </div>
+                  </div>
+                  <div class="cart-item-total">
+                    <p>Subtotal</p>
+                    <p class="price">$${(item.comic.price * item.quantity).toFixed(2)}</p>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="cart-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-row"><span>Subtotal</span><span>$${total.toFixed(2)}</span></div>
+            <div class="summary-row"><span>Tax (8%)</span><span>$${tax.toFixed(2)}</span></div>
+            <div class="summary-row total"><span>Total</span><span class="price">$${(total + tax).toFixed(2)}</span></div>
+            <div class="summary-buttons">
+              <button class="btn btn-primary btn-lg" onclick="clearCart(); renderCart(); showToast('Thank you for your order!');">Checkout</button>
+              <a href="browse.html" class="btn btn-outline btn-lg">Continue Shopping</a>
+            </div>
+            <div class="summary-features">
+              <p>✓ Secure checkout</p>
+              <p>✓ Instant digital delivery</p>
+              <p>✓ 30-day money-back guarantee</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    renderCart();
+  </script>
+</body>
+</html>

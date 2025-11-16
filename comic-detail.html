@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comic Details - ComicVerse Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="index.html" class="navbar-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        ComicVerse
+      </a>
+      <div class="navbar-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse Comics</a>
+        <a href="cart.html" class="cart-button">
+          Cart <span id="cart-count" class="cart-count" style="display: none;">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 2rem 1rem;">
+    <button class="btn btn-outline" onclick="history.back()" style="margin-bottom: 1.5rem;">← Back</button>
+    <div id="comic-detail"></div>
+    <div id="related-section"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© 2024 ComicVerse Hub. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/comics.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const comicId = urlParams.get('id');
+    const comic = comics.find(c => c.id === comicId);
+
+    if (comic) {
+      document.getElementById('comic-detail').innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-cover">
+            <div class="detail-cover-image" onclick="this.classList.toggle('zoomed')">
+              <img src="${comic.coverImage}" alt="${comic.title}">
+            </div>
+            <p style="text-align: center; margin-top: 1rem; font-size: 0.875rem; color: var(--muted-foreground);">Click image to zoom</p>
+          </div>
+          <div class="detail-info">
+            <div class="detail-badges">
+              <span class="detail-badge" style="background: hsl(0, 85%, 55% / 0.2); color: var(--primary);">${comic.publisher}</span>
+              <span class="detail-badge" style="background: var(--muted); color: var(--muted-foreground);">${comic.genre}</span>
+            </div>
+            <h1 style="font-size: clamp(2rem, 5vw, 3rem); font-weight: bold;">${comic.title}</h1>
+            <p style="font-size: 2rem; font-weight: bold; color: var(--primary);">$${comic.price.toFixed(2)}</p>
+            <div class="detail-meta">
+              <div class="detail-meta-item">Released: ${new Date(comic.releaseDate).toLocaleDateString()}</div>
+              <div class="detail-meta-item">Character: ${comic.character}</div>
+              <div class="detail-meta-item">Writer: ${comic.creators.writer} | Artist: ${comic.creators.artist}</div>
+            </div>
+            <div class="detail-synopsis">
+              <h2>Synopsis</h2>
+              <p>${comic.description}</p>
+            </div>
+            <div class="detail-actions">
+              <button class="btn btn-primary btn-lg" onclick="addToCart(comics.find(c => c.id === '${comic.id}'))">Add to Cart</button>
+              <a href="cart.html" class="btn btn-outline btn-lg">View Cart</a>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      const related = comics.filter(c => c.id !== comic.id && (c.publisher === comic.publisher || c.genre === comic.genre)).slice(0, 4);
+      if (related.length) {
+        document.getElementById('related-section').innerHTML = `
+          <section style="margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border);">
+            <h2 style="font-size: 2rem; font-weight: bold; margin-bottom: 2rem;">You Might Also Like</h2>
+            <div class="comic-grid">${related.map(c => `
+              <div class="comic-card">
+                <a href="comic-detail.html?id=${c.id}">
+                  <div class="comic-cover"><img src="${c.coverImage}" alt="${c.title}"></div>
+                  <div class="comic-info">
+                    <h3 style="font-weight: bold;">${c.title}</h3>
+                    <p style="color: var(--primary); font-weight: bold;">$${c.price.toFixed(2)}</p>
+                  </div>
+                </a>
+              </div>
+            `).join('')}</div>
+          </section>
+        `;
+      }
+    } else {
+      document.getElementById('comic-detail').innerHTML = '<div class="empty-state"><h2>Comic Not Found</h2><a href="browse.html" class="btn btn-primary">Browse Comics</a></div>';
+    }
+  </script>
+</body>
+</html>

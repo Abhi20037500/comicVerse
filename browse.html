@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Comics - ComicVerse Hub</title>
+  <meta name="description" content="Browse our complete collection of digital comic books. Filter by publisher, genre, and sort by price or release date.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="index.html" class="navbar-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        ComicVerse
+      </a>
+      
+      <div class="navbar-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html" class="active">Browse Comics</a>
+        <a href="cart.html" class="cart-button">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          Cart
+          <span id="cart-count" class="cart-count" style="display: none;">0</span>
+        </a>
+      </div>
+      
+      <button class="mobile-menu-button" onclick="toggleMobileMenu()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+    
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a href="browse.html" class="active">Browse Comics</a>
+    </div>
+  </nav>
+
+  <main class="container" style="padding: 2rem 1rem;">
+    <!-- Header -->
+    <div style="margin-bottom: 2rem;">
+      <h1 style="font-size: clamp(2rem, 5vw, 3rem); font-weight: bold; margin-bottom: 1rem;">Browse All Comics</h1>
+      <p style="font-size: 1.25rem; color: var(--muted-foreground);">Explore our complete collection of <span id="total-count"></span> comics</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <div class="filters-container">
+        <div class="filters-row">
+          <div class="filter-group">
+            <label>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color: var(--primary)">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+              </svg>
+              Publisher
+            </label>
+            <select id="publisher-filter" onchange="applyFilters()">
+              <option value="all">All Publishers</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color: var(--primary)">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+              </svg>
+              Genre
+            </label>
+            <select id="genre-filter" onchange="applyFilters()">
+              <option value="all">All Genres</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color: var(--primary)">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4" />
+              </svg>
+              Sort By
+            </label>
+            <select id="sort-filter" onchange="applyFilters()">
+              <option value="date-new">Newest First</option>
+              <option value="date-old">Oldest First</option>
+              <option value="title-asc">Title (A-Z)</option>
+              <option value="title-desc">Title (Z-A)</option>
+              <option value="price-asc">Price (Low to High)</option>
+              <option value="price-desc">Price (High to Low)</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-outline" onclick="resetFilters()">Reset Filters</button>
+      </div>
+
+      <div class="filter-results">
+        Showing <span id="filtered-count">0</span> of <span id="total-count-2">0</span> comics
+      </div>
+    </div>
+
+    <!-- Comics Grid -->
+    <div id="comics-container">
+      <div class="comic-grid" id="comics-grid"></div>
+      <div id="empty-state" class="empty-state" style="display: none;">
+        <h2>No comics found</h2>
+        <p>Try adjusting your filters to see more results</p>
+        <button class="btn btn-primary" onclick="resetFilters()">Reset Filters</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-section">
+          <div class="navbar-logo" style="margin-bottom: 1rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            ComicVerse
+          </div>
+          <p style="font-size: 0.875rem; color: var(--muted-foreground);">
+            Your ultimate destination for digital comic books.
+          </p>
+        </div>
+        
+        <div class="footer-section">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="browse.html">Browse Comics</a></li>
+            <li><a href="cart.html">Shopping Cart</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-section">
+          <h3>Publishers</h3>
+          <ul>
+            <li style="color: var(--muted-foreground); font-size: 0.875rem;">Marvel Comics</li>
+            <li style="color: var(--muted-foreground); font-size: 0.875rem;">DC Comics</li>
+            <li style="color: var(--muted-foreground); font-size: 0.875rem;">Image Comics</li>
+            <li style="color: var(--muted-foreground); font-size: 0.875rem;">Dark Horse</li>
+          </ul>
+        </div>
+        
+        <div class="footer-section">
+          <h3>Follow Us</h3>
+          <p style="font-size: 0.875rem; color: var(--muted-foreground);">Social media links</p>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>© 2024 ComicVerse Hub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/comics.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/browse.js"></script>
+</body>
+</html>
